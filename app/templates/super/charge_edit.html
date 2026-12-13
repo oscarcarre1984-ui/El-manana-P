@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import field, csrf %}
+{% block heading %}Modificar cobro {{ c.number }}{% endblock %}
+{% block content %}
+<form method="post" class="card wide">{{ csrf() }}
+  <div class="alert a-warning">Placa {{ c.plate }} · pagado {{ c.paid_amount|money }}. El valor no puede ser menor a lo ya pagado.</div>
+  <div class="form-grid">
+    {{ field(form, 'amount', 'Valor', 'number', required=True, attrs='min=0 required') }}
+    {{ field(form, 'due_date', 'Fecha límite de pago', 'date', required=True, attrs='required') }}
+    <div class="full">{{ field(form, 'concept', 'Concepto', required=True, attrs='maxlength=200 required') }}</div>
+  </div>
+  {% include 'super/_confirm_fields.html' %}
+  <div class="actions"><button class="btn btn-primary">Guardar modificación</button><a class="btn" href="{{ url_for('super.transactions', tab='charges') }}">Cancelar</a></div>
+</form>
+{% endblock %}

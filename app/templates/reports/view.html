@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block heading %}{{ rep.title }}{% endblock %}
+{% block content %}
+<form class="filters" method="get">
+  {% if 'dates' in filters %}<div class="field"><label>Desde</label><input type="date" name="from" value="{{ d_from }}"></div><div class="field"><label>Hasta</label><input type="date" name="to" value="{{ d_to }}"></div>{% endif %}
+  {% if 'plate' in filters %}<div class="field"><label>Placa</label><input name="plate" value="{{ plate }}" maxlength="12"></div>{% endif %}
+  {% if filters %}<button class="btn btn-primary">Aplicar</button>{% endif %}
+  <a class="btn" href="{{ url_for('reports.download', key=key, fmt='xlsx') }}?{{ qs }}">Descargar Excel</a>
+  <a class="btn" href="{{ url_for('reports.download', key=key, fmt='pdf') }}?{{ qs }}">Descargar PDF</a>
+  <a class="btn" href="{{ url_for('reports.index') }}">Todos los reportes</a>
+</form>
+{% if rep.summary %}<div class="grid g4">{% for k, v in rep.summary %}<div class="kpi"><div class="l">{{ k }}</div><div class="v">{{ v }}</div></div>{% endfor %}</div>{% endif %}
+{% if truncated %}<div class="alert a-info mt">Se muestran las primeras 500 filas. Descargue el archivo para ver todo.</div>{% endif %}
+<div class="card flush mt"><div class="table-wrap"><table>
+  <thead><tr>{% for c in rep.columns %}<th class="{{ 'num' if loop.index0 in rep.money_cols }}">{{ c }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for r in rows %}<tr>{% for v in r %}<td class="{{ 'num' if loop.index0 in rep.money_cols }}">{% if loop.index0 in rep.money_cols and v is number %}{{ v|money }}{% else %}{{ v }}{% endif %}</td>{% endfor %}</tr>
+  {% else %}<tr><td colspan="{{ rep.columns|length }}" class="empty">Sin registros.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

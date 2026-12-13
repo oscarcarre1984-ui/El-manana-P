@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import status_badge, pager, csrf %}
+{% block heading %}Cobros{% endblock %}
+{% block content %}
+<form class="filters" method="get">
+  <div class="field"><label>Placa, cobro o residente</label><input name="q" value="{{ q }}" maxlength="60"></div>
+  <div class="field"><label>Estado</label><select name="state" data-autosubmit><option value="">Todos</option>
+    {% for k, v in [('pending','Pendientes'),('overdue','Vencidos'),('paid','Pagados'),('void','Anulados')] %}<option value="{{ k }}" {{ 'selected' if state == k }}>{{ v }}</option>{% endfor %}</select></div>
+  <button class="btn btn-primary">Buscar</button><a class="btn" href="{{ url_for('payments.index') }}">Limpiar</a>
+</form>
+<div class="card flush"><div class="table-wrap"><table>
+  <thead><tr><th>Cobro</th><th>Fecha</th><th>Placa</th><th>Residente</th><th>Concepto</th><th>Vence</th><th class="num">Valor</th><th class="num">Saldo</th><th>Estado</th><th></th></tr></thead>
+  <tbody>{% for c in page.items %}<tr class="{{ 'row-bad' if c.display_status == 'overdue' else ('row-warn' if c.display_status == 'pending') }}">
+    <td><strong>{{ c.number }}</strong></td><td class="nowrap">{{ c.created_at|dt }}</td><td class="mono">{{ c.plate }}</td>
+    <td>{{ c.resident.full_name if c.resident else 'Visitante' }}</td><td><small>{{ c.concept }}</small></td><td>{{ c.due_date|date }}</td>
+    <td class="num">{{ c.amount|money }}</td><td class="num">{{ c.balance|money }}</td><td>{{ status_badge(c.display_status) }}</td>
+    <td class="right actions">
+      {% if c.balance > 0 and can('payments.collect') %}<a class="btn btn-primary btn-sm" href="{{ url_for('payments.collect', charge_id=c.id) }}">Cobrar</a>
+      {% elif can('payments.collect') %}<a class="btn btn-sm" href="{{ url_for('payments.collect', charge_id=c.id) }}">Ver</a>{% endif %}
+      {% if c.status == 'pending' and not c.paid_amount and can('payments.void') %}
+      <form method="post" action="{{ url_for('payments.void_charge', charge_id=c.id) }}" class="inline-form" data-confirm="¿Anular el cobro {{ c.number }}?">{{ csrf() }}<input name="reason" placeholder="Motivo" required minlength="5" maxlength="200"><button class="btn btn-danger btn-sm">Anular</button></form>{% endif %}
+    </td></tr>
+  {% else %}<tr><td colspan="10" class="empty">Sin cobros.</td></tr>{% endfor %}</tbody></table></div>{{ pager(page, 'payments.index') }}</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import status_badge, csrf %}
+{% block heading %}Mensualidades de parqueaderos privados{% endblock %}
+{% block content %}
+<form class="filters" method="get">
+  <div class="field"><label for="period">Periodo</label><input id="period" name="period" type="month" value="{{ period }}" required></div>
+  <button class="btn btn-primary">Ver</button>
+</form>
+<div class="card-head">
+  <div><h2 class="mb0">{{ label }}</h2><p class="muted mb0">Pendiente por cobrar: <strong>{{ pending_total|money }}</strong> · Sin generar: <strong>{{ missing }}</strong></p></div>
+  <form method="post">{{ csrf() }}<input type="hidden" name="period" value="{{ period }}"><button class="btn btn-primary" {{ 'disabled' if not missing }}>Generar mensualidades de {{ label }}</button></form>
+</div>
+<div class="card flush"><div class="table-wrap"><table>
+  <thead><tr><th>Parqueadero</th><th>Residente</th><th>Vivienda</th><th>Placas</th><th>Tarifa</th><th class="num">Valor</th><th>Vence</th><th>Estado</th><th></th></tr></thead>
+  <tbody>{% for r in rows %}{% set c = r.charge %}
+  <tr class="{{ 'row-bad' if c and c.display_status == 'overdue' else ('row-warn' if c and c.display_status == 'pending') }}">
+    <td><strong>{{ r.space.code }}</strong></td><td>{{ r.resident.full_name }}</td><td>{{ r.resident.location }}</td>
+    <td class="mono">{% for v in r.vehicles %}{{ v.plate }}{{ ', ' if not loop.last }}{% endfor %}</td>
+    <td>{{ r.tariff.name if r.tariff else '—' }}</td>
+    <td class="num">{{ (c.amount if c else r.amount)|money if (c or r.amount) else '—' }}</td>
+    <td>{{ c.due_date|date if c else '—' }}</td>
+    <td>{% if c %}{{ status_badge(c.display_status) }}{% elif not r.tariff %}<span class="badge b-bad">Sin tarifa mensual</span>{% else %}<span class="badge b-muted">Sin generar</span>{% endif %}</td>
+    <td class="right actions">{% if c and can('payments.collect') %}<a class="btn btn-sm {{ 'btn-primary' if c.balance > 0 }}" href="{{ url_for('payments.collect', charge_id=c.id) }}">{{ 'Cobrar' if c.balance > 0 else 'Ver' }}</a>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="9" class="empty">No hay parqueaderos privados con vehículos asignados.</td></tr>{% endfor %}</tbody></table></div></div>
+<p class="muted small">Los residentes que usan su propio parqueadero privado no pagan por tiempo: la mensualidad lo cubre. Visitantes y otros parqueaderos siguen cobrándose por tiempo.</p>
+{% endblock %}

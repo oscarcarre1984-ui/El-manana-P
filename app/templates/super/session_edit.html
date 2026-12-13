@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import field, csrf %}
+{% block heading %}Modificar movimiento {{ s.plate }}{% endblock %}
+{% block content %}
+<form method="post" class="card wide">{{ csrf() }}
+  <div class="alert a-warning">Movimiento #{{ s.id }}{% if s.charge %} · cobro {{ s.charge.number }} ({{ s.charge.amount|money }}){% endif %}. Las horas se expresan en hora local de Colombia.</div>
+  <div class="form-grid">
+    {{ field(form, 'entry_at', 'Fecha y hora de entrada', 'datetime-local', required=True, attrs='required') }}
+    {{ field(form, 'exit_at', 'Fecha y hora de salida', 'datetime-local', attrs='required' if s.exit_at else '') }}
+    {% if s.charge and s.charge.kind == 'usage' %}<div class="field check full"><input type="checkbox" id="f_recalc" name="recalc" value="1" {{ 'checked' if form.data.get('recalc') }}><label for="f_recalc">Recalcular el valor del cobro con las nuevas horas (solo si no tiene pagos)</label></div>{% endif %}
+  </div>
+  {% include 'super/_confirm_fields.html' %}
+  <div class="actions"><button class="btn btn-primary">Guardar modificación</button><a class="btn" href="{{ url_for('super.transactions', tab='sessions') }}">Cancelar</a></div>
+</form>
+{% endblock %}

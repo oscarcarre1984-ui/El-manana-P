@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import field, select, csrf %}
+{% block heading %}Modificar pago {{ p.receipt_number }}{% endblock %}
+{% block content %}
+<form method="post" class="card wide">{{ csrf() }}
+  <div class="alert a-warning">Cobro {{ p.charge.number }} · placa {{ p.charge.plate }} · valor del cobro {{ p.charge.amount|money }}. Al modificar un pago se recalcula la cadena de integridad y se desconcilia si estaba conciliado.</div>
+  <div class="form-grid">
+    {{ field(form, 'amount', 'Valor', 'number', required=True, attrs='min=1 required') }}
+    {{ select(form, 'method', 'Medio de pago', C.PAYMENT_METHODS.items(), required=True, blank=None) }}
+    {{ field(form, 'reference', 'Referencia', attrs='maxlength=80') }}
+    {{ field(form, 'paid_at', 'Fecha y hora del pago', 'datetime-local', required=True, attrs='required') }}
+  </div>
+  {% include 'super/_confirm_fields.html' %}
+  <div class="actions"><button class="btn btn-primary">Guardar modificación</button><a class="btn" href="{{ url_for('super.transactions', tab='payments') }}">Cancelar</a></div>
+</form>
+{% endblock %}

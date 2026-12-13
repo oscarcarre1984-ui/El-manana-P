@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import status_badge %}
+{% block heading %}Hola, {{ r.full_name.split(' ')[0] }}{% endblock %}
+{% block content %}
+<div class="grid g3">
+  <div class="kpi {{ 'bad' if total else 'ok' }}"><div class="l">Saldo pendiente</div><div class="v">{{ total|money }}</div><div class="s">{{ pending|length }} cobro(s)</div></div>
+  <div class="kpi"><div class="l">Mis vehículos</div><div class="v">{{ r.vehicles|length }}</div><div class="s">{{ inside|length }} dentro del conjunto</div></div>
+  <div class="kpi"><div class="l">Mi unidad</div><div class="v">{{ r.unit }}</div><div class="s">{{ r.location }}</div></div>
+</div>
+{% if pending %}<div class="alert a-warning mt">Tiene cobros pendientes. <a href="{{ url_for('portal.charges') }}">Ver detalle</a></div>{% endif %}
+<div class="card flush mt"><div class="card-head pad"><h2>Vehículos registrados</h2></div><div class="table-wrap"><table>
+  <thead><tr><th>Placa</th><th>Tipo</th><th>Marca</th><th>Color</th><th>Parqueadero</th><th>Estado</th></tr></thead>
+  <tbody>{% for v in r.vehicles %}<tr><td class="mono"><strong>{{ v.plate }}</strong></td><td>{{ v.type_label }}</td><td>{{ v.brand or '—' }}</td><td>{{ v.color or '—' }}</td><td>{{ v.space.code if v.space else '—' }}</td><td>{{ status_badge(v.status) }}</td></tr>
+  {% else %}<tr><td colspan="6" class="empty">Sin vehículos.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Comprobante {{ p.receipt_number }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  <link rel="stylesheet" href="{{ url_for('branding.theme') }}?v={{ brand.brand_color|replace('#','') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/receipt-' ~ ('carta' if brand.receipt_format == 'carta' else 'ticket') ~ '.css') }}">
+</head>
+<body class="print-page fmt-{{ 'carta' if brand.receipt_format == 'carta' else 'ticket' }}"{% if autoprint %} data-autoprint{% endif %}>
+  <div class="print-sheet">
+    {% include 'payments/_receipt_body.html' %}
+    <div class="actions no-print print-actions">
+      <button type="button" class="btn btn-primary" data-print>Imprimir</button>
+      <a class="btn" href="{{ pdf_url }}">Descargar PDF</a>
+      <a class="btn" href="{{ back_url }}">Volver</a>
+    </div>
+  </div>
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>

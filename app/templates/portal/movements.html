@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import pager %}
+{% block heading %}Mis movimientos{% endblock %}
+{% block content %}
+<div class="card flush"><div class="table-wrap"><table>
+  <thead><tr><th>Placa</th><th>Tipo</th><th>Parqueadero</th><th>Entrada</th><th>Salida</th><th>Permanencia</th></tr></thead>
+  <tbody>{% for s in page.items %}<tr><td class="mono"><strong>{{ s.plate }}</strong></td><td>{{ s.kind_label }}</td><td>{{ s.space.code if s.space else '—' }}</td><td>{{ s.entry_at|dt }}</td><td>{% if s.exit_at %}{{ s.exit_at|dt }}{% else %}<span class="badge b-warn">Dentro</span>{% endif %}</td><td>{{ s.elapsed_minutes|minutes }}</td></tr>
+  {% else %}<tr><td colspan="6" class="empty">Sin movimientos.</td></tr>{% endfor %}</tbody></table></div>{{ pager(page, 'portal.movements') }}</div>
+{% endblock %}

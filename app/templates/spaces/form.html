@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import field, select, csrf %}
+{% block heading %}{{ 'Editar parqueadero' if space else 'Nuevo parqueadero' }}{% endblock %}
+{% block content %}
+<form method="post" class="card wide">{{ csrf() }}
+  <div class="form-grid">
+    {{ field(form, 'code', 'Código o número', required=True, attrs='maxlength=20 required') }}
+    {{ field(form, 'location', 'Ubicación', required=True, attrs='maxlength=80 required') }}
+    {{ select(form, 'space_type', 'Tipo', C.SPACE_TYPES.items(), required=True, blank=None) }}
+    {{ select(form, 'category', 'Categoría', C.SPACE_CATEGORIES.items(), required=True, blank=None) }}
+    {{ select(form, 'status', 'Estado', [('available','Disponible'),('reserved','Reservado'),('out_of_service','Fuera de servicio')], blank=None) }}
+    {{ field(form, 'notes', 'Observaciones', attrs='maxlength=200') }}
+  </div>
+  <div class="actions"><button class="btn btn-primary">Guardar</button><a class="btn" href="{{ url_for('spaces.inventory') }}">Cancelar</a></div>
+</form>
+{% endblock %}

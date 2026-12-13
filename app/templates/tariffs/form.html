@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import field, select, csrf %}
+{% block heading %}{{ 'Editar tarifa' if tariff else 'Nueva tarifa' }}{% endblock %}
+{% block content %}
+<form method="post" class="card wide">{{ csrf() }}
+  <h3>General</h3>
+  <div class="form-grid">
+    <div class="full">{{ field(form, 'name', 'Nombre', required=True, attrs='maxlength=80 required') }}</div>
+    {{ select(form, 'kind', 'Aplica a', KINDS.items(), required=True, blank=None) }}
+    {{ select(form, 'vehicle_type', 'Tipo de vehículo', C.VEHICLE_TYPES.items(), blank='Todos') }}
+    {{ field(form, 'priority', 'Prioridad (mayor gana)', 'number', attrs='min=0 max=1000') }}
+    <div class="field check"><input type="checkbox" id="f_active" name="active" value="1" {{ 'checked' if form.data.get('active') }}><label for="f_active">Tarifa activa</label></div>
+  </div>
+  <h3>Valores (COP)</h3>
+  <div class="form-grid">
+    {{ field(form, 'hourly_rate', 'Tarifa por hora', 'number', attrs='min=0') }}
+    {{ field(form, 'daily_rate', 'Tarifa por día (también tope por 24 h)', 'number', attrs='min=0') }}
+    {{ field(form, 'fraction_minutes', 'Fracción: minutos', 'number', attrs='min=1 max=59', help='Ej. 15') }}
+    {{ field(form, 'fraction_rate', 'Fracción: valor', 'number', attrs='min=0') }}
+    {{ field(form, 'grace_minutes', 'Tiempo de gracia (min)', 'number', attrs='min=0 max=720') }}
+    {{ field(form, 'max_charge', 'Tope máximo por sesión', 'number', attrs='min=0') }}
+  </div>
+  <h3>Mensualidad (solo si \"Aplica a\" = Mensualidad)</h3>
+  <div class="form-grid">
+    {{ field(form, 'monthly_rate', 'Valor mensual del parqueadero privado', 'number', attrs='min=0') }}
+    {{ field(form, 'due_day', 'Día de vencimiento de cada mes (1-28)', 'number', attrs='min=1 max=28', help='Por defecto el día 10') }}
+  </div>
+  <h3>Tarifa nocturna (opcional)</h3>
+  <div class="form-grid">
+    {{ field(form, 'night_start', 'Inicio', 'time') }}{{ field(form, 'night_end', 'Fin', 'time') }}
+    {{ field(form, 'night_hourly_rate', 'Valor por hora nocturna', 'number', attrs='min=0') }}
+  </div>
+  <h3>Evento o temporada (opcional)</h3>
+  <div class="form-grid">{{ field(form, 'valid_from', 'Vigente desde', 'date') }}{{ field(form, 'valid_to', 'Vigente hasta', 'date') }}</div>
+  <p class="muted small">Los cambios quedan en el historial con usuario, fecha y valores anteriores. No modifican cobros ya generados.</p>
+  <div class="actions"><button class="btn btn-primary">Guardar</button><a class="btn" href="{{ url_for('tariffs.index') }}">Cancelar</a></div>
+</form>
+{% endblock %}

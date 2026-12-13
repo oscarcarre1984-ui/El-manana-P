@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import field, select, csrf %}
+{% block heading %}Apariencia y nombres{% endblock %}
+{% block content %}
+<form method="post" enctype="multipart/form-data" class="card wide">{{ csrf() }}
+  <h3>Identidad</h3>
+  <div class="form-grid">
+    {{ field(form, 'app_name', 'Nombre de la aplicación', required=True, attrs='maxlength=60 required') }}
+    {{ field(form, 'org_name', 'Nombre del conjunto residencial', required=True, attrs='maxlength=100 required') }}
+    <div class="field {{ 'has-error' if form.errors.get('brand_color') }}"><label for="f_brand_color">Color institucional</label>
+      <input id="f_brand_color" name="brand_color" type="color" value="{{ form.data.get('brand_color') or '#1f4e8c' }}">
+      <small>Debe ser oscuro para que el texto blanco sea legible.</small>
+      {% if form.errors.get('brand_color') %}<span class="err">{{ form.errors['brand_color'] }}</span>{% endif %}</div>
+    <div class="field {{ 'has-error' if form.errors.get('logo') }}"><label for="f_logo">Logo (PNG, JPG o WEBP, máx. 2 MB)</label>
+      <input id="f_logo" name="logo" type="file" accept="image/png,image/jpeg,image/webp">
+      {% if form.errors.get('logo') %}<span class="err">{{ form.errors['logo'] }}</span>{% endif %}
+      {% if has_logo %}<div class="logo-preview"><img class="logo-img" src="{{ url_for('branding.logo') }}?v={{ brand.logo_version }}" alt="Logo actual">
+        <label class="check"><input type="checkbox" name="remove_logo" value="1"> Quitar el logo actual</label></div>{% endif %}</div>
+  </div>
+  <h3>Datos del comprobante</h3>
+  <div class="form-grid">
+    {{ field(form, 'org_nit', 'NIT', attrs='maxlength=30') }}
+    {{ field(form, 'org_phone', 'Teléfono', attrs='maxlength=30') }}
+    {{ field(form, 'org_address', 'Dirección', attrs='maxlength=120') }}
+    {{ field(form, 'org_city', 'Ciudad', attrs='maxlength=60') }}
+    <div class="full">{{ field(form, 'receipt_footer', 'Mensaje al pie del comprobante', attrs='maxlength=160') }}</div>
+    {{ select(form, 'receipt_format', 'Formato de impresión', [('ticket', 'Tiquete 80 mm (impresora térmica)'), ('carta', 'Hoja carta')], blank=None) }}
+    <div class="field check"><input type="checkbox" id="f_receipt_autoprint" name="receipt_autoprint" value="1" {{ 'checked' if form.data.get('receipt_autoprint') in ('1', 1, True, 'on') }}><label for="f_receipt_autoprint">Abrir la impresión automáticamente al cobrar</label></div>
+  </div>
+  <h3>Licencia</h3>
+  <div class="form-grid">{{ field(form, 'license_grace_days', 'Días de gracia tras el vencimiento', 'number', attrs='min=0 max=60') }}</div>
+  <div class="actions"><button class="btn btn-primary">Guardar cambios</button><a class="btn" href="{{ url_for('super.home') }}">Cancelar</a></div>
+</form>
+{% endblock %}

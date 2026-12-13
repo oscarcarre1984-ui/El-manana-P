@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf %}
+{% block heading %}Registrar salida{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h2 class="mono">{{ s.plate }}</h2>
+  <dl class="kv">
+    <dt>Tipo</dt><dd>{{ s.kind_label }}{% if s.resident %} · {{ s.resident.full_name }}{% endif %}</dd>
+    <dt>Parqueadero</dt><dd>{{ s.space.code if s.space else '—' }}</dd>
+    <dt>Entrada</dt><dd>{{ s.entry_at|dt }}</dd>
+    <dt>Salida (ahora)</dt><dd>{{ now|dt }}</dd>
+    <dt>Permanencia</dt><dd>{{ liq.minutes|minutes }}</dd>
+    <dt>Tarifa aplicada</dt><dd>{{ liq.detail.tariff }}</dd>
+  </dl>
+  <div class="amount">{{ liq.amount|money }}</div>
+  {% if liq.amount == 0 %}<p class="muted right">{{ liq.detail.note or 'Sin cobro' }}</p>{% endif %}
+  {% for c in liq.detail.caps %}<p class="muted small">{{ c }}</p>{% endfor %}
+  <form method="post" class="actions">
+    {{ csrf() }}
+    <button class="btn btn-primary btn-lg">Confirmar salida{% if liq.amount %} y cobrar{% endif %}</button>
+    <a class="btn btn-lg" href="{{ url_for('access.console') }}">Cancelar</a>
+  </form>
+  <p class="muted small">El valor definitivo se calcula al confirmar con la hora exacta de salida.</p>
+</div>
+{% endblock %}

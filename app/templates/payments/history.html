@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import status_badge, pager, csrf %}
+{% block heading %}Historial de pagos{% endblock %}
+{% block content %}
+<form class="filters" method="get">
+  <div class="field"><label>Placa</label><input name="q" value="{{ q }}" maxlength="12"></div>
+  <div class="field"><label>Residente</label><select name="resident"><option value="">Todos</option>{% for r in residents %}<option value="{{ r.id }}" {{ 'selected' if rid == r.id }}>{{ r.full_name }}</option>{% endfor %}</select></div>
+  <div class="field"><label>Medio</label><select name="method"><option value="">Todos</option>{% for k, v in C.PAYMENT_METHODS.items() %}<option value="{{ k }}" {{ 'selected' if method == k }}>{{ v }}</option>{% endfor %}</select></div>
+  <div class="field"><label>Conciliado</label><select name="rec"><option value="">Todos</option><option value="yes" {{ 'selected' if rec == 'yes' }}>Sí</option><option value="no" {{ 'selected' if rec == 'no' }}>No</option></select></div>
+  <div class="field"><label>Desde</label><input type="date" name="from" value="{{ d_from }}"></div>
+  <div class="field"><label>Hasta</label><input type="date" name="to" value="{{ d_to }}"></div>
+  <button class="btn btn-primary">Filtrar</button><a class="btn" href="{{ url_for('payments.history') }}">Limpiar</a>
+</form>
+<div class="card flush"><div class="table-wrap"><table>
+  <thead><tr><th>Comprobante</th><th>Fecha</th><th>Placa</th><th>Residente</th><th>Medio</th><th>Referencia</th><th>Recaudó</th><th class="num">Valor</th><th>Estado</th><th></th></tr></thead>
+  <tbody>{% for p in page.items %}<tr class="{{ 'row-warn' if p.status == 'void' }}">
+    <td><a href="{{ url_for('payments.receipt', payment_id=p.id) }}">{{ p.receipt_number }}</a></td><td class="nowrap">{{ p.paid_at|dt }}</td><td class="mono">{{ p.charge.plate }}</td>
+    <td>{{ p.charge.resident.full_name if p.charge.resident else 'Visitante' }}</td><td>{{ p.method_label }}</td><td>{{ p.reference or '—' }}</td><td>{{ p.received_by }}</td><td class="num">{{ p.amount|money }}</td>
+    <td>{% if p.status == 'void' %}{{ status_badge('void', 'Anulado') }}{% elif p.reconciled %}{{ status_badge('paid', 'Conciliado') }}{% else %}{{ status_badge('pending', 'Sin conciliar') }}{% endif %}</td>
+    <td class="right actions">{% if p.status == 'valid' and not p.reconciled and can('payments.void') %}
+      <form method="post" action="{{ url_for('payments.void_payment', payment_id=p.id) }}" class="inline-form" data-confirm="¿Anular el pago {{ p.receipt_number }}?">{{ csrf() }}<input name="reason" placeholder="Motivo" required minlength="5" maxlength="200"><button class="btn btn-danger btn-sm">Anular</button></form>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="10" class="empty">Sin pagos.</td></tr>{% endfor %}</tbody></table></div>{{ pager(page, 'payments.history') }}</div>
+{% endblock %}

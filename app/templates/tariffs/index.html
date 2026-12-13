@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import status_badge %}
+{% block heading %}Tarifas{% endblock %}
+{% block content %}
+<div class="actions mb">
+  {% if can('tariffs.manage') %}<a class="btn btn-primary" href="{{ url_for('tariffs.create') }}">+ Nueva tarifa</a>{% endif %}
+  <a class="btn" href="{{ url_for('tariffs.simulator') }}">Simulador de cobro</a>
+</div>
+<div class="card flush"><div class="table-wrap"><table>
+  <thead><tr><th>Nombre</th><th>Aplica a</th><th class="num">Hora</th><th class="num">Fracción</th><th class="num">Día</th><th>Nocturna</th><th class="num">Gracia</th><th class="num">Tope</th><th>Vigencia</th><th>Estado</th><th></th></tr></thead>
+  <tbody>{% for t in tariffs %}<tr class="{{ '' if t.active else 'row-warn' }}">
+    <td><strong>{{ t.name }}</strong>{% if t.is_special %} <span class="badge b-blue">Especial</span>{% endif %}<br><small class="muted">Prioridad {{ t.priority }}</small></td>
+    <td>{{ KINDS[t.kind] }}{% if t.vehicle_type %} · {{ C.VEHICLE_TYPES[t.vehicle_type] }}{% endif %}</td>
+    <td class="num">{% if t.kind == 'monthly' %}<strong>{{ t.monthly_rate|money }}</strong>/mes{% else %}{{ t.hourly_rate|money }}{% endif %}</td>
+    <td class="num">{% if t.fraction_rate is not none and t.fraction_minutes %}{{ t.fraction_rate|money }} / {{ t.fraction_minutes }} min{% else %}—{% endif %}</td>
+    <td class="num">{{ t.daily_rate|money if t.daily_rate else '—' }}</td>
+    <td>{% if t.night_start %}{{ t.night_start.strftime('%H:%M') }}–{{ t.night_end.strftime('%H:%M') }}<br>{{ t.night_hourly_rate|money }}/h{% else %}—{% endif %}</td>
+    <td class="num">{{ t.grace_minutes }} min</td><td class="num">{{ t.max_charge|money if t.max_charge is not none else '—' }}</td>
+    <td>{% if t.valid_from or t.valid_to %}{{ t.valid_from|date }} → {{ t.valid_to|date }}{% else %}Permanente{% endif %}</td>
+    <td>{{ status_badge('active' if t.active else 'inactive') }}</td>
+    <td class="right actions">{% if can('tariffs.manage') %}<a class="btn btn-sm" href="{{ url_for('tariffs.edit', tariff_id=t.id) }}">Editar</a>{% endif %}<a class="btn btn-sm" href="{{ url_for('tariffs.history', tariff_id=t.id) }}">Historial</a></td></tr>
+  {% else %}<tr><td colspan="11" class="empty">Sin tarifas.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

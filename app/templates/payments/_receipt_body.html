@@ -1,0 +1,26 @@
+<div class="rc">
+  <header class="rc-head">
+    {% if has_logo %}<img class="rc-logo" src="{{ url_for('branding.logo') }}?v={{ brand.logo_version }}" alt="Logo">{% endif %}
+    <h2>{{ org_name }}</h2>
+    {% if brand.org_nit %}<div>NIT {{ brand.org_nit }}</div>{% endif %}
+    {% if brand.org_address or brand.org_city %}<div>{{ brand.org_address }}{{ ' · ' if brand.org_address and brand.org_city }}{{ brand.org_city }}</div>{% endif %}
+    {% if brand.org_phone %}<div>Tel. {{ brand.org_phone }}</div>{% endif %}
+    <p class="rc-title">Comprobante de pago de parqueadero</p>
+  </header>
+  <dl class="kv">
+    <dt>Comprobante</dt><dd>{{ p.receipt_number }}</dd>
+    <dt>Fecha</dt><dd>{{ p.paid_at|dt(True) }}</dd>
+    <dt>Cobro</dt><dd>{{ p.charge.number }}</dd>
+    <dt>Placa</dt><dd class="mono">{{ p.charge.plate }}</dd>
+    <dt>Residente</dt><dd>{{ p.charge.resident.full_name if p.charge.resident else 'Visitante' }}</dd>
+    <dt>Concepto</dt><dd>{{ p.charge.concept }}</dd>
+    <dt>Medio</dt><dd>{{ p.method_label }}</dd>
+    <dt>Referencia</dt><dd>{{ p.reference or '—' }}</dd>
+    <dt>Recaudó</dt><dd>{{ p.received_by }}</dd>
+    <dt>Saldo del cobro</dt><dd>{{ p.charge.balance|money }}</dd>
+  </dl>
+  <div class="amount">{{ p.amount|money }}</div>
+  {% if p.status == 'void' %}<div class="rc-void">ANULADO: {{ p.void_reason }}</div>{% endif %}
+  {% if brand.receipt_footer %}<p class="rc-foot">{{ brand.receipt_footer }}</p>{% endif %}
+  <p class="rc-hash">Huella de integridad: {{ p.record_hash[:24] }}</p>
+</div>

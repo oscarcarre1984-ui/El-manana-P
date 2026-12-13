@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import status_badge, pager %}
+{% block heading %}Corrección de transacciones{% endblock %}
+{% block content %}
+<div class="alert a-warning" role="alert">Zona sensible: cada modificación o eliminación exige su contraseña y un motivo, genera copia de seguridad (al eliminar) y queda en la auditoría. Eliminar no se puede deshacer salvo restaurando la copia.</div>
+<div class="card-head">
+  <div class="tabs">
+    {% for k, v in [('payments', 'Pagos'), ('charges', 'Cobros'), ('sessions', 'Movimientos')] %}<a class="btn btn-sm {{ 'btn-primary' if tab == k }}" href="{{ url_for('super.transactions', tab=k) }}">{{ v }}</a>{% endfor %}
+  </div>
+  <a class="btn btn-danger" href="{{ url_for('super.wipe') }}">Borrar TODAS las transacciones</a>
+</div>
+<form class="filters" method="get"><input type="hidden" name="tab" value="{{ tab }}">
+  <div class="field"><label>Placa, cobro o comprobante</label><input name="q" value="{{ q }}" maxlength="40"></div>
+  <button class="btn btn-primary">Buscar</button><a class="btn" href="{{ url_for('super.transactions', tab=tab) }}">Limpiar</a></form>
+<div class="card flush"><div class="table-wrap"><table>
+{% if tab == 'payments' %}
+  <thead><tr><th>Comprobante</th><th>Fecha</th><th>Placa</th><th>Medio</th><th class="num">Valor</th><th>Estado</th><th></th></tr></thead>
+  <tbody>{% for p in page.items %}<tr><td><strong>{{ p.receipt_number }}</strong></td><td class="nowrap">{{ p.paid_at|dt }}</td><td class="mono">{{ p.charge.plate }}</td>
+    <td>{{ p.method_label }}</td><td class="num">{{ p.amount|money }}</td><td>{{ status_badge('void' if p.status == 'void' else 'paid', 'Anulado' if p.status == 'void' else 'Válido') }}</td>
+    <td class="right actions"><a class="btn btn-sm" href="{{ url_for('super.payment_edit', payment_id=p.id) }}">Modificar</a><a class="btn btn-sm btn-danger" href="{{ url_for('super.delete', kind='payments', obj_id=p.id) }}">Eliminar</a></td></tr>
+  {% else %}<tr><td colspan="7" class="empty">Sin pagos.</td></tr>{% endfor %}</tbody>
+{% elif tab == 'charges' %}
+  <thead><tr><th>Cobro</th><th>Fecha</th><th>Placa</th><th>Concepto</th><th class="num">Valor</th><th class="num">Saldo</th><th>Estado</th><th></th></tr></thead>
+  <tbody>{% for c in page.items %}<tr><td><strong>{{ c.number }}</strong></td><td class="nowrap">{{ c.created_at|dt }}</td><td class="mono">{{ c.plate }}</td><td><small>{{ c.concept }}</small></td>
+    <td class="num">{{ c.amount|money }}</td><td class="num">{{ c.balance|money }}</td><td>{{ status_badge(c.display_status) }}</td>
+    <td class="right actions"><a class="btn btn-sm" href="{{ url_for('super.charge_edit', charge_id=c.id) }}">Modificar</a><a class="btn btn-sm btn-danger" href="{{ url_for('super.delete', kind='charges', obj_id=c.id) }}">Eliminar</a></td></tr>
+  {% else %}<tr><td colspan="8" class="empty">Sin cobros.</td></tr>{% endfor %}</tbody>
+{% else %}
+  <thead><tr><th>#</th><th>Placa</th><th>Tipo</th><th>Entrada</th><th>Salida</th><th>Parqueadero</th><th></th></tr></thead>
+  <tbody>{% for s in page.items %}<tr><td>{{ s.id }}</td><td class="mono"><strong>{{ s.plate }}</strong></td><td>{{ C.KINDS.get(s.kind, s.kind) }}</td>
+    <td class="nowrap">{{ s.entry_at|dt }}</td><td class="nowrap">{{ s.exit_at|dt if s.exit_at else 'Dentro' }}</td><td>{{ s.space.code if s.space else '—' }}</td>
+    <td class="right actions"><a class="btn btn-sm" href="{{ url_for('super.session_edit', session_id=s.id) }}">Modificar</a><a class="btn btn-sm btn-danger" href="{{ url_for('super.delete', kind='sessions', obj_id=s.id) }}">Eliminar</a></td></tr>
+  {% else %}<tr><td colspan="7" class="empty">Sin movimientos.</td></tr>{% endfor %}</tbody>
+{% endif %}
+</table></div>{{ pager(page, 'super.transactions') }}</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import field, select, csrf, status_badge %}
+{% block heading %}{{ r.full_name }}{% endblock %}
+{% block content %}
+<div class="grid g2">
+  <div class="card">
+    <div class="card-head"><h2>Datos del residente</h2>{% if can('residents.manage') %}<a class="btn btn-sm" href="{{ url_for('residents.edit', resident_id=r.id) }}">Editar</a>{% endif %}</div>
+    <dl class="kv">
+      <dt>Ubicación</dt><dd>{{ r.location }}</dd><dt>Teléfono</dt><dd>{{ r.phone or '—' }}</dd>
+      <dt>Correo</dt><dd>{{ r.email or '—' }}</dd><dt>Estado</dt><dd>{{ status_badge(r.status) }}</dd>
+    </dl>
+  </div>
+  {% if can('residents.manage') %}
+  <form class="card" method="post" action="{{ url_for('residents.add_vehicle', resident_id=r.id) }}">
+    <h2>Agregar vehículo</h2>{{ csrf() }}
+    <div class="form-grid">
+      {{ field(form=vform, name='plate', label='Placa', required=True, attrs='maxlength=10 required') }}
+      {{ select(vform, 'vehicle_type', 'Tipo', C.VEHICLE_TYPES.items(), required=True, blank=None) }}
+      {{ field(vform, 'brand', 'Marca', attrs='maxlength=40') }}{{ field(vform, 'color', 'Color', attrs='maxlength=30') }}
+      <div class="field full"><label for="space_id">Parqueadero asignado (opcional)</label>
+        <select name="space_id" id="space_id"><option value="">Sin asignar</option>{% for s in spaces if s.category != 'visitor' %}<option value="{{ s.id }}">{{ s.code }} · {{ s.type_label }} · {{ s.category_label }}</option>{% endfor %}</select></div>
+    </div>
+    <input type="hidden" name="status" value="active">
+    <button class="btn btn-primary">Agregar</button>
+  </form>
+  {% endif %}
+</div>
+<div class="card flush"><div class="card-head pad"><h2>Vehículos registrados</h2></div><div class="table-wrap"><table>
+  <thead><tr><th>Placa</th><th>Tipo</th><th>Marca</th><th>Color</th><th>Parqueadero</th><th>Estado</th><th></th></tr></thead>
+  <tbody>{% for v in r.vehicles %}<tr><td class="mono"><strong>{{ v.plate }}</strong></td><td>{{ v.type_label }}</td><td>{{ v.brand or '—' }}</td><td>{{ v.color or '—' }}</td><td>{{ v.space.code if v.space else '—' }}</td><td>{{ status_badge(v.status) }}</td>
+    <td class="right">{% if can('residents.manage') %}<a class="btn btn-sm" href="{{ url_for('residents.edit_vehicle', vehicle_id=v.id) }}">Editar</a>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="7" class="empty">Sin vehículos.</td></tr>{% endfor %}</tbody></table></div></div>
+<div class="card flush"><div class="card-head pad"><h2>Últimos movimientos</h2></div><div class="table-wrap"><table>
+  <thead><tr><th>Placa</th><th>Tipo</th><th>Parq.</th><th>Entrada</th><th>Salida</th></tr></thead>
+  <tbody>{% for s in sessions %}<tr><td class="mono">{{ s.plate }}</td><td>{{ s.kind_label }}</td><td>{{ s.space.code if s.space else '—' }}</td><td>{{ s.entry_at|dt }}</td><td>{{ s.exit_at|dt }}</td></tr>
+  {% else %}<tr><td colspan="5" class="empty">Sin movimientos.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

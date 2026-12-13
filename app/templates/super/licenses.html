@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf %}
+{% block heading %}Licencias de uso{% endblock %}
+{% block content %}
+<div class="card-head"><p class="muted mb0">Estado actual: <strong>{{ state.message }}</strong></p>
+  <a class="btn btn-primary" href="{{ url_for('super.license_create') }}">Nueva licencia</a></div>
+<div class="card flush"><div class="table-wrap"><table>
+  <thead><tr><th>Nombre</th><th>Inicio</th><th>Vencimiento</th><th>Días restantes</th><th>Estado</th><th>Notas</th><th></th></tr></thead>
+  <tbody>{% for l in rows %}{% set left = (l.ends_on - today).days %}
+  <tr class="{{ 'row-bad' if left < 0 or l.status != 'active' }}">
+    <td><strong>{{ l.name }}</strong></td><td>{{ l.starts_on|date }}</td><td>{{ l.ends_on|date }}</td>
+    <td>{{ left if left >= 0 else 'Vencida' }}</td>
+    <td><span class="badge b-{{ 'ok' if l.status == 'active' else 'muted' }}">{{ 'Activa' if l.status == 'active' else 'Suspendida' }}</span></td>
+    <td><small>{{ l.notes or '' }}</small></td>
+    <td class="right actions">
+      <form method="post" action="{{ url_for('super.license_extend', license_id=l.id) }}" class="inline-form">{{ csrf() }}
+        <select name="months" aria-label="Meses a extender" class="w-sm"><option value="1">+1 mes</option><option value="3">+3 meses</option><option value="6">+6 meses</option><option value="12" selected>+12 meses</option><option value="24">+24 meses</option></select>
+        <button class="btn btn-sm btn-primary">Extender</button></form>
+      <a class="btn btn-sm" href="{{ url_for('super.license_edit', license_id=l.id) }}">Editar</a>
+      <form method="post" action="{{ url_for('super.license_delete', license_id=l.id) }}" class="inline-form" data-confirm="¿Eliminar la licencia {{ l.name }}?">{{ csrf() }}<button class="btn btn-sm btn-danger">Eliminar</button></form>
+    </td></tr>
+  {% else %}<tr><td colspan="7" class="empty">Sin licencias: la aplicación está bloqueada para todos excepto el súper usuario.</td></tr>{% endfor %}</tbody></table></div></div>
+<p class="muted small mt">Con varias licencias, rige la activa que cubra la fecha de hoy. Al vencer la última se aplican los días de gracia configurados en Apariencia.</p>
+{% endblock %}

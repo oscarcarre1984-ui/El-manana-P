@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import select, pager %}
+{% block heading %}Historial de movimientos{% endblock %}
+{% block content %}
+<form class="filters" method="get">
+  <div class="field"><label>Placa</label><input name="q" value="{{ q }}" maxlength="12"></div>
+  <div class="field"><label>Tipo</label><select name="kind"><option value="">Todos</option>{% for k, v in C.KINDS.items() %}<option value="{{ k }}" {{ 'selected' if kind == k }}>{{ v }}</option>{% endfor %}</select></div>
+  <div class="field"><label>Estado</label><select name="state"><option value="">Todos</option><option value="inside" {{ 'selected' if state == 'inside' }}>Dentro</option><option value="closed" {{ 'selected' if state == 'closed' }}>Con salida</option></select></div>
+  <div class="field"><label>Desde</label><input type="date" name="from" value="{{ d_from }}"></div>
+  <div class="field"><label>Hasta</label><input type="date" name="to" value="{{ d_to }}"></div>
+  <button class="btn btn-primary">Filtrar</button><a class="btn" href="{{ url_for('access.history') }}">Limpiar</a>
+</form>
+<div class="card flush"><div class="table-wrap"><table>
+  <thead><tr><th>Placa</th><th>Tipo</th><th>Residente / Visitante</th><th>Parq.</th><th>Entrada</th><th>Salida</th><th>Permanencia</th><th>Cobro</th></tr></thead>
+  <tbody>
+  {% for s in page.items %}
+    <tr class="{{ 'row-warn' if s.is_open }}">
+      <td class="mono"><strong>{{ s.plate }}</strong></td><td>{{ s.kind_label }}</td>
+      <td>{{ s.resident.full_name if s.resident else (s.visitor_name or '—') }}</td>
+      <td>{{ s.space.code if s.space else '—' }}</td><td class="nowrap">{{ s.entry_at|dt }}</td>
+      <td class="nowrap">{% if s.exit_at %}{{ s.exit_at|dt }}{% else %}<span class="badge b-warn">Dentro</span> <a href="{{ url_for('access.exit_', session_id=s.id) }}">Salida</a>{% endif %}</td>
+      <td class="nowrap">{{ s.elapsed_minutes|minutes }}</td>
+      <td class="num">{% if s.charge %}{{ s.charge.amount|money }}{% else %}—{% endif %}</td>
+    </tr>
+  {% else %}<tr><td colspan="8" class="empty">Sin movimientos.</td></tr>{% endfor %}
+  </tbody></table></div>{{ pager(page, 'access.history') }}</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf %}
+{% block heading %}Asignar parqueadero {{ s.code }}{% endblock %}
+{% block content %}
+<form method="post" class="card wide">{{ csrf() }}
+  <p>Seleccione los vehículos que usarán el parqueadero <strong>{{ s.code }}</strong> ({{ s.type_label }} · {{ s.category_label }}). Desmarcar quita la asignación.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th class="chk-col"></th><th>Placa</th><th>Tipo</th><th>Residente</th><th>Parqueadero actual</th></tr></thead>
+    <tbody>{% for v in vehicles %}<tr><td><input type="checkbox" name="vehicle_id" value="{{ v.id }}" {{ 'checked' if v.space_id == s.id }} aria-label="Asignar {{ v.plate }}"></td>
+      <td class="mono">{{ v.plate }}</td><td>{{ v.type_label }}</td><td>{{ v.resident.full_name }}</td><td>{{ v.space.code if v.space else '—' }}</td></tr>{% endfor %}</tbody></table></div>
+  <div class="actions mt"><button class="btn btn-primary">Guardar asignación</button><a class="btn" href="{{ url_for('spaces.inventory') }}">Cancelar</a></div>
+</form>
+{% endblock %}

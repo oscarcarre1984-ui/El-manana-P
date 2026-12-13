@@ -1,0 +1,7 @@
+<h3>Confirmación</h3>
+<div class="form-grid">
+  <div class="field"><label for="f_password">Su contraseña de súper usuario <span class="req">*</span></label>
+    <input id="f_password" name="password" type="password" required autocomplete="current-password"></div>
+  <div class="field"><label for="f_reason">Motivo (mín. 10 caracteres) <span class="req">*</span></label>
+    <input id="f_reason" name="reason" required minlength="10" maxlength="200" value="{{ request.form.get('reason', '') }}"></div>
+</div>

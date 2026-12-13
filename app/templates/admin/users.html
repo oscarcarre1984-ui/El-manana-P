@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import status_badge %}
+{% block heading %}Usuarios y roles{% endblock %}
+{% block content %}
+<div class="actions"><a class="btn btn-primary" href="{{ url_for('admin.user_create') }}">+ Nuevo usuario</a></div>
+<div class="card flush mt"><div class="table-wrap"><table>
+  <thead><tr><th>Usuario</th><th>Nombre</th><th>Rol</th><th>Último ingreso</th><th>Estado</th><th></th></tr></thead>
+  <tbody>{% for u in users %}<tr><td class="mono">{{ u.username }}</td><td>{{ u.full_name }}</td><td>{{ u.role_label }}</td><td>{{ u.last_login_at|dt }}</td><td>{{ status_badge('active' if u.active else 'inactive') }}{% if u.is_locked %} <span class="badge b-bad">Bloqueado</span>{% endif %}</td>
+    <td class="right"><a class="btn btn-sm" href="{{ url_for('admin.user_edit', user_id=u.id) }}">Editar</a></td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

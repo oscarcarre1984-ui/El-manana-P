@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf %}
+{% block heading %}Conciliación de pagos{% endblock %}
+{% block content %}
+{% if problems %}<div class="alert a-danger"><strong>Alerta de integridad:</strong><ul>{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul></div>
+{% else %}<div class="alert a-success">Verificación de integridad: la cadena de pagos está íntegra.</div>{% endif %}
+<form class="filters" method="get">
+  <div class="field"><label>Mostrar</label><select name="show"><option value="pending" {{ 'selected' if show == 'pending' }}>Sin conciliar</option><option value="done" {{ 'selected' if show == 'done' }}>Conciliados</option><option value="all" {{ 'selected' if show == 'all' }}>Todos</option></select></div>
+  <div class="field"><label>Medio</label><select name="method"><option value="">Todos</option>{% for k, v in C.PAYMENT_METHODS.items() %}<option value="{{ k }}" {{ 'selected' if method == k }}>{{ v }}</option>{% endfor %}</select></div>
+  <div class="field"><label>Desde</label><input type="date" name="from" value="{{ d_from }}"></div>
+  <div class="field"><label>Hasta</label><input type="date" name="to" value="{{ d_to }}"></div>
+  <button class="btn btn-primary">Filtrar</button>
+</form>
+<div class="grid g4">{% for m, v in totals.items() %}<div class="kpi"><div class="l">{{ C.PAYMENT_METHODS[m] }}</div><div class="v">{{ v|money }}</div></div>{% endfor %}</div>
+<form method="post" class="card flush mt">{{ csrf() }}
+  <div class="table-wrap"><table>
+    <thead><tr><th class="chk-col"><input type="checkbox" id="select-all" aria-label="Seleccionar todos"></th><th>Comprobante</th><th>Fecha</th><th>Placa</th><th>Medio</th><th>Referencia</th><th>Recaudó</th><th class="num">Valor</th><th>Conciliación</th></tr></thead>
+    <tbody>{% for p in payments %}<tr><td><input type="checkbox" name="payment_id" value="{{ p.id }}" aria-label="Seleccionar {{ p.receipt_number }}"></td><td>{{ p.receipt_number }}</td><td>{{ p.paid_at|dt }}</td><td class="mono">{{ p.charge.plate }}</td><td>{{ p.method_label }}</td><td>{{ p.reference or '—' }}</td><td>{{ p.received_by }}</td><td class="num">{{ p.amount|money }}</td>
+      <td>{% if p.reconciled %}<span class="badge b-ok">{{ p.reconciled_at|dt }} · {{ p.reconciled_by }}</span> {{ p.reconciliation_ref or '' }}{% else %}<span class="badge b-warn">Pendiente</span>{% endif %}</td></tr>
+    {% else %}<tr><td colspan="9" class="empty">Sin pagos.</td></tr>{% endfor %}</tbody></table></div>
+  <div class="filters pad"><div class="field"><label>Referencia de conciliación (extracto / cierre de caja)</label><input name="reference" maxlength="80"></div>
+    <button class="btn btn-primary" name="action" value="do">Conciliar seleccionados</button><button class="btn" name="action" value="undo">Revertir conciliación</button></div>
+</form>
+{% endblock %}

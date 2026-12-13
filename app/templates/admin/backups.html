@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf %}
+{% block heading %}Copias de seguridad{% endblock %}
+{% block content %}
+<form method="post" class="actions">{{ csrf() }}<button class="btn btn-primary">Crear copia ahora</button></form>
+<div class="card flush mt"><div class="table-wrap"><table>
+  <thead><tr><th>Archivo</th><th class="num">Tamaño</th><th></th></tr></thead>
+  <tbody>{% for name, size, _ in files %}<tr><td class="mono">{{ name }}</td><td class="num">{{ (size / 1024)|round(1) }} KB</td><td class="right"><a class="btn btn-sm" href="{{ url_for('admin.backup_download', name=name) }}">Descargar</a></td></tr>
+  {% else %}<tr><td colspan="3" class="empty">Aún no hay copias.</td></tr>{% endfor %}</tbody></table></div></div>
+<p class="muted small">Programación recomendada: <span class="mono">flask --app run backup</span> diario vía cron. Se conservan las últimas copias según BACKUP_KEEP.</p>
+{% endblock %}

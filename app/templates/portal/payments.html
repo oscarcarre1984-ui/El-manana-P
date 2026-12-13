@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import status_badge, pager %}
+{% block heading %}Mis pagos{% endblock %}
+{% block content %}
+<div class="card flush"><div class="table-wrap"><table>
+  <thead><tr><th>Comprobante</th><th>Fecha</th><th>Placa</th><th>Medio</th><th class="num">Valor</th><th>Estado</th><th></th></tr></thead>
+  <tbody>{% for p in page.items %}<tr><td>{{ p.receipt_number }}</td><td>{{ p.paid_at|dt }}</td><td class="mono">{{ p.charge.plate }}</td><td>{{ p.method_label }}</td><td class="num">{{ p.amount|money }}</td><td>{{ status_badge(p.status, 'Válido' if p.status == 'valid' else 'Anulado') }}</td>
+    <td class="right actions"><a class="btn btn-sm" href="{{ url_for('portal.receipt_print', payment_id=p.id) }}" target="_blank" rel="noopener">Imprimir</a><a class="btn btn-sm" href="{{ url_for('portal.receipt', payment_id=p.id) }}">Descargar PDF</a></td></tr>
+  {% else %}<tr><td colspan="7" class="empty">Sin pagos.</td></tr>{% endfor %}</tbody></table></div>{{ pager(page, 'portal.payments') }}</div>
+{% endblock %}

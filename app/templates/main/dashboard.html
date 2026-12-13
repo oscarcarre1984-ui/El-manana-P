@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import status_badge %}
+{% block heading %}Dashboard gerencial{% endblock %}
+{% block content %}
+<div class="grid g4">
+  <div class="kpi"><div class="l">Total parqueaderos</div><div class="v" data-kpi="total">{{ k.total }}</div><div class="s">{{ k.out_of_service }} fuera de servicio · {{ k.reserved }} reservados</div></div>
+  <div class="kpi bad"><div class="l">Ocupados</div><div class="v" data-kpi="occupied">{{ k.occupied }}</div><div class="s">Ocupación <strong data-kpi="occupancy_pct" data-fmt="pct">{{ k.occupancy_pct }}%</strong></div></div>
+  <div class="kpi ok"><div class="l">Disponibles</div><div class="v" data-kpi="available">{{ k.available }}</div><div class="s">Listos para asignar</div></div>
+  <div class="kpi"><div class="l">Vehículos dentro</div><div class="v" data-kpi="inside">{{ k.inside }}</div><div class="s">{{ k.visitors_inside }} visitantes dentro</div></div>
+  <div class="kpi ok"><div class="l">Ingresos del día</div><div class="v" data-kpi="income_today" data-fmt="money">{{ k.income_today|money }}</div></div>
+  <div class="kpi ok"><div class="l">Ingresos del mes</div><div class="v" data-kpi="income_month" data-fmt="money">{{ k.income_month|money }}</div></div>
+  <div class="kpi {{ 'bad' if k.overdue_count else 'warn' }}"><div class="l">Pagos pendientes</div><div class="v" data-kpi="pending_total" data-fmt="money">{{ k.pending_total|money }}</div><div class="s">{{ k.pending_count }} cobros · {{ k.overdue_count }} vencidos ({{ k.overdue_total|money }})</div></div>
+  <div class="kpi"><div class="l">Visitantes hoy</div><div class="v" data-kpi="visitors_today">{{ k.visitors_today }}</div><div class="s">Permanencia promedio (30 d): {{ k.avg_minutes|minutes }}</div></div>
+</div>
+
+<div id="dash-data" data-url="{{ url_for('main.dashboard_data') }}" data-methods="{{ C.PAYMENT_METHODS|tojson|forceescape }}"></div>
+<div class="grid g-main mt">
+  <div class="card"><h2>Recaudo diario (14 días)</h2><div class="chart-box"><canvas id="ch-income"></canvas></div></div>
+  <div class="card"><h2>Estado de parqueaderos</h2><div class="chart-box"><canvas id="ch-spaces"></canvas></div></div>
+</div>
+<div class="grid g-main">
+  <div class="card"><h2>Ocupación de hoy por hora</h2><div class="chart-box"><canvas id="ch-occ"></canvas></div></div>
+  <div class="card"><h2>Recaudo por medio (30 días)</h2><div class="chart-box"><canvas id="ch-methods"></canvas></div></div>
+</div>
+<div class="card"><h2>Ingresos por hora del día (14 días)</h2><div class="chart-box"><canvas id="ch-hours"></canvas></div></div>
+
+<div class="grid g2">
+  <div class="card flush">
+    <div class="card-head pad"><h2>Alertas: cobros pendientes</h2><a href="{{ url_for('payments.index', state='overdue') }}">Ver vencidos</a></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Cobro</th><th>Placa</th><th>Vence</th><th class="num">Saldo</th><th>Estado</th></tr></thead>
+      <tbody>{% for c in alerts %}<tr class="{{ 'row-bad' if c.display_status == 'overdue' else 'row-warn' }}"><td><a href="{{ url_for('payments.collect', charge_id=c.id) }}">{{ c.number }}</a></td><td class="mono">{{ c.plate }}</td><td>{{ c.due_date|date }}</td><td class="num">{{ c.balance|money }}</td><td>{{ status_badge(c.display_status) }}</td></tr>
+      {% else %}<tr><td colspan="5" class="empty">Sin cobros pendientes.</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </div>
+  <div class="card flush">
+    <div class="card-head pad"><h2>Vehículos dentro del conjunto</h2><a href="{{ url_for('access.history', state='inside') }}">Ver todos</a></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Placa</th><th>Tipo</th><th>Parq.</th><th>Entrada</th><th>Permanencia</th></tr></thead>
+      <tbody>{% for s in inside %}<tr><td class="mono"><strong>{{ s.plate }}</strong></td><td>{{ s.kind_label }}</td><td>{{ s.space.code if s.space else '—' }}</td><td>{{ s.entry_at|dt }}</td><td>{{ s.elapsed_minutes|minutes }}</td></tr>
+      {% else %}<tr><td colspan="5" class="empty">No hay vehículos dentro.</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/chart.umd.min.js') }}"></script>{% endblock %}

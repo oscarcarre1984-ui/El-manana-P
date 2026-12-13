@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf, status_badge %}
+{% block heading %}Entradas y salidas{% endblock %}
+{% block content %}
+<div class="guard">
+  <section class="card">
+    <h2>Registrar ingreso</h2>
+    <form method="post" action="{{ url_for('access.entry') }}" autocomplete="off">
+      {{ csrf() }}
+      <input type="hidden" name="kind" id="kind" value="">
+      <div class="field"><label for="plate">Placa</label>
+        <input id="plate" name="plate" class="plate-input" maxlength="12" inputmode="text" autocapitalize="characters" spellcheck="false"
+               data-url="{{ url_for('access.plate_lookup') }}" data-exit-url="{{ url_for('access.exit_', session_id=0) }}" placeholder="ABC123"></div>
+      <div id="lookup" class="lookup" aria-live="polite">Digite la placa del vehículo.</div>
+
+      <div id="visitor-fields" class="hidden">
+        <div class="seg" role="radiogroup" aria-label="Tipo de vehículo">
+          {% for k, v in C.VEHICLE_TYPES.items() %}<label><input type="radio" name="vehicle_type" value="{{ k }}" {{ 'checked' if k == 'car' }}><span>{{ v }}</span></label>{% endfor %}
+        </div>
+        <div class="form-grid">
+          <div class="field"><label for="visitor_name">Nombre del visitante</label><input id="visitor_name" name="visitor_name" maxlength="120"></div>
+          <div class="field"><label for="host_resident_id">Visita a</label>
+            <select id="host_resident_id" name="host_resident_id"><option value="">—</option>
+              {% for r in residents %}<option value="{{ r.id }}">{{ r.tower }}-{{ r.unit }} · {{ r.full_name }}</option>{% endfor %}</select></div>
+        </div>
+      </div>
+      <div id="space-wrap" class="field hidden"><label for="space_id">Parqueadero</label><select id="space_id" name="space_id"><option value="">Asignar automáticamente</option></select></div>
+      <div class="field"><label for="notes">Observaciones</label><input id="notes" name="notes" maxlength="200"></div>
+      <button id="btn-entry" class="btn btn-primary btn-lg btn-block" disabled>Registrar ingreso</button>
+    </form>
+    <script type="application/json" id="visitor-spaces-data">{{ visitor_spaces|tojson }}</script>
+  </section>
+
+  <section class="card flush">
+    <div class="card-head pad"><h2>Dentro del conjunto ({{ inside|length }})</h2>
+      <input id="inside-filter" class="w-sm" placeholder="Filtrar por placa" aria-label="Filtrar por placa"></div>
+    <div class="table-wrap"><table id="inside-table">
+      <thead><tr><th>Placa</th><th>Tipo</th><th>Parq.</th><th>Entrada</th><th>Tiempo</th><th></th></tr></thead>
+      <tbody>
+      {% for s in inside %}
+        <tr data-plate="{{ s.plate }}">
+          <td class="mono"><strong>{{ s.plate }}</strong><br><small class="muted">{{ s.resident.full_name if s.resident else (s.visitor_name or '') }}</small></td>
+          <td>{{ s.kind_label }}</td><td>{{ s.space.code if s.space else '—' }}</td>
+          <td class="nowrap">{{ s.entry_at|dt }}</td><td class="nowrap">{{ s.elapsed_minutes|minutes }}</td>
+          <td class="right"><a class="btn btn-primary btn-sm" href="{{ url_for('access.exit_', session_id=s.id) }}">Salida</a></td>
+        </tr>
+      {% else %}<tr><td colspan="6" class="empty">No hay vehículos dentro.</td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+  </section>
+</div>
+{% endblock %}

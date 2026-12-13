@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import status_badge, csrf %}
+{% block heading %}Mis cobros{% endblock %}
+{% block content %}
+{% if not gateway.enabled %}<div class="alert a-info">El pago en línea aún no está habilitado. Puede pagar en la administración y descargar su comprobante aquí.</div>{% endif %}
+<div class="card flush"><div class="table-wrap"><table>
+  <thead><tr><th>Cobro</th><th>Fecha</th><th>Placa</th><th>Tipo</th><th>Concepto</th><th>Vence</th><th class="num">Valor</th><th class="num">Saldo</th><th>Estado</th><th></th></tr></thead>
+  <tbody>{% for c in rows %}<tr class="{{ 'row-bad' if c.display_status == 'overdue' else ('row-warn' if c.display_status == 'pending') }}"><td>{{ c.number }}</td><td>{{ c.created_at|dt }}</td><td class="mono">{{ c.plate }}</td><td>{{ C.CHARGE_KINDS.get(c.kind, c.kind) }}</td><td><small>{{ c.concept }}</small></td><td>{{ c.due_date|date }}</td><td class="num">{{ c.amount|money }}</td><td class="num">{{ c.balance|money }}</td><td>{{ status_badge(c.display_status) }}</td>
+    <td class="right">{% if c.balance > 0 %}<form method="post" action="{{ url_for('portal.pay_online', charge_id=c.id) }}">{{ csrf() }}<button class="btn btn-primary btn-sm" {{ '' if gateway.enabled else 'disabled' }}>Pagar en línea</button></form>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="10" class="empty">No tiene cobros.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

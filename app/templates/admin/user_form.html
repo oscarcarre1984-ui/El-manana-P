@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import field, select, csrf %}
+{% block heading %}{{ 'Editar usuario' if user else 'Nuevo usuario' }}{% endblock %}
+{% block content %}
+<form method="post" class="card wide" autocomplete="off">{{ csrf() }}
+  <div class="form-grid">
+    {% if user %}<div class="field"><label>Usuario</label><input value="{{ user.username }}" disabled></div>{% else %}{{ field(form, 'username', 'Usuario', required=True, attrs='maxlength=40 required') }}{% endif %}
+    {{ field(form, 'full_name', 'Nombre completo', required=True, attrs='maxlength=120 required') }}
+    {{ field(form, 'email', 'Correo', 'email', attrs='maxlength=120') }}
+    {{ select(form, 'role', 'Rol', roles.items(), True, blank=None) }}
+    {{ select(form, 'resident_id', 'Residente vinculado (solo rol Residente)', resident_options, blank='—') }}
+    <div class="field {{ 'has-error' if form.errors.get('password') }}"><label for="password">{{ 'Nueva contraseña (vacío = no cambiar)' if user else 'Contraseña inicial' }}</label><input id="password" name="password" type="password" autocomplete="new-password" {{ '' if user else 'required' }}><small>Mín. 10 caracteres con mayúsculas, minúsculas y números. Deberá cambiarla al ingresar.</small>{% if form.errors.get('password') %}<span class="err">{{ form.errors['password'] }}</span>{% endif %}</div>
+    <div class="field check"><input type="checkbox" id="f_active" name="active" value="1" {{ 'checked' if form.data.get('active') }}><label for="f_active">Usuario activo</label></div>
+  </div>
+  <div class="actions"><button class="btn btn-primary">Guardar</button><a class="btn" href="{{ url_for('admin.users') }}">Cancelar</a></div>
+</form>
+{% endblock %}

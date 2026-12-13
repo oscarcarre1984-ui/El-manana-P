@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import pager %}
+{% block heading %}Residentes y vehículos{% endblock %}
+{% block content %}
+<form class="filters" method="get">
+  <div class="field"><label>Buscar (nombre, unidad, torre, placa)</label><input name="q" value="{{ q }}" maxlength="60"></div>
+  <div class="field"><label>Estado</label><select name="status" data-autosubmit><option value="">Todos</option>{% for k, v in C.REGISTRY_STATUS.items() %}<option value="{{ k }}" {{ 'selected' if status == k }}>{{ v }}</option>{% endfor %}</select></div>
+  <button class="btn btn-primary">Buscar</button>
+  {% if can('residents.manage') %}<a class="btn btn-primary" href="{{ url_for('residents.create') }}">+ Nuevo residente</a>{% endif %}
+</form>
+<div class="card flush"><div class="table-wrap"><table>
+  <thead><tr><th>Residente</th><th>Torre</th><th>Apto/Casa</th><th>Vehículos</th><th>Estado</th><th></th></tr></thead>
+  <tbody>
+  {% for r in page.items %}
+    <tr><td><a href="{{ url_for('residents.detail', resident_id=r.id) }}">{{ r.full_name }}</a></td><td>{{ r.tower or '—' }}</td><td>{{ r.unit }}</td>
+      <td>{% for v in r.vehicles %}<span class="badge b-blue mono">{{ v.plate }}</span> {% else %}—{% endfor %}</td>
+      <td>{% from '_macros.html' import status_badge %}{{ status_badge(r.status) }}</td>
+      <td class="right"><a class="btn btn-sm" href="{{ url_for('residents.detail', resident_id=r.id) }}">Ver</a></td></tr>
+  {% else %}<tr><td colspan="6" class="empty">Sin residentes.</td></tr>{% endfor %}
+  </tbody></table></div>{{ pager(page, 'residents.index') }}</div>
+{% endblock %}

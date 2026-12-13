@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block heading %}Disponibilidad de parqueaderos{% endblock %}
+{% block content %}
+<div class="grid g4">{% for k, v in C.SPACE_STATUS.items() %}<div class="kpi"><div class="l">{{ v }}</div><div class="v">{{ count[k] }}</div></div>{% endfor %}</div>
+<div class="card mt"><div class="legend">{% for k, v in C.SPACE_STATUS.items() %}<span><i class="dot {{ k }}"></i>{{ v }}</span>{% endfor %}</div>
+<div class="spaces">{% for c in cards %}<div class="slot {{ c.status }}"><b>{{ c.code }}</b><small>{{ c.category }}</small><small>{{ c.location }}</small><small>{{ C.SPACE_STATUS[c.status] }}</small></div>{% endfor %}</div></div>
+{% endblock %}

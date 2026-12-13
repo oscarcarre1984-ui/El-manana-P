@@ -1,0 +1,6 @@
+/* Comprobante en hoja carta */
+@page{size:letter;margin:18mm}
+.print-sheet{max-width:170mm;margin:0 auto;padding:8mm 0;font-size:14px}
+.print-sheet dl.kv{grid-template-columns:42mm 1fr;gap:.35rem 1rem}
+.print-sheet .rc{border:1px solid var(--line);padding:10mm;border-radius:6px}
+@media print{.print-sheet{max-width:none;padding:0}.print-sheet .rc{border:1px solid #999}}

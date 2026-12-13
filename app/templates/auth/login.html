@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Ingreso{% endblock %}
+{% block public %}
+<div class="login-wrap">
+  <div class="login-card">
+    {% if has_logo %}<img class="login-logo" src="{{ url_for('branding.logo') }}?v={{ brand.logo_version }}" alt="Logo">{% else %}<div class="logo">{{ (org_name or 'P')[0]|upper }}</div>{% endif %}
+    <h2>{{ app_name }}</h2>
+    <p class="muted">{{ org_name }}</p>
+    {% with msgs = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in msgs %}<div class="alert a-{{ cat }}" role="alert">{{ msg }}</div>{% endfor %}
+    {% endwith %}
+    <form method="post" autocomplete="on">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field"><label for="username">Usuario</label><input id="username" name="username" required maxlength="40" autocomplete="username" autofocus></div>
+      <div class="field"><label for="password">Contraseña</label><input id="password" name="password" type="password" required autocomplete="current-password"></div>
+      <button class="btn btn-primary btn-block btn-lg">Ingresar</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

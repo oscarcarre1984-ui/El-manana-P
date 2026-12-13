@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f4e8c">
+  <title>Sin conexión · Parqueaderos</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+  <div class="err-page">
+    <div class="code">⚠</div>
+    <h2>Sin conexión</h2>
+    <p class="muted">No hay conexión con el servidor. Por seguridad, los datos del conjunto no se guardan en el dispositivo. Verifique su red e intente de nuevo.</p>
+    <a class="btn btn-primary" href="/">Reintentar</a>
+  </div>
+</body>
+</html>

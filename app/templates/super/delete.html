@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf %}
+{% block heading %}Eliminar {{ {'payments': 'pago', 'charges': 'cobro', 'sessions': 'movimiento'}[kind] }}{% endblock %}
+{% block content %}
+<form method="post" class="card narrow">{{ csrf() }}
+  <div class="alert a-danger" role="alert">
+    {% if kind == 'payments' %}Se eliminará el pago <strong>{{ obj.receipt_number }}</strong> ({{ obj.amount|money }}); el cobro {{ obj.charge.number }} podría quedar pendiente.
+    {% elif kind == 'charges' %}Se eliminará el cobro <strong>{{ obj.number }}</strong> ({{ obj.amount|money }}) junto con sus {{ obj.payments|length }} pago(s).
+    {% else %}Se eliminará el movimiento de <strong>{{ obj.plate }}</strong> ({{ obj.entry_at|dt }}){% if obj.charge %}, con su cobro {{ obj.charge.number }} y sus pagos{% endif %}. Si el vehículo seguía dentro, el parqueadero queda libre.{% endif %}
+    <br>Se hará una copia de seguridad automática antes de eliminar.
+  </div>
+  {% include 'super/_confirm_fields.html' %}
+  <div class="actions"><button class="btn btn-danger">Eliminar definitivamente</button><a class="btn" href="{{ url_for('super.transactions', tab=kind) }}">Cancelar</a></div>
+</form>
+{% endblock %}

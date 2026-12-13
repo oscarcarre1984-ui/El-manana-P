@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block heading %}Panel del súper usuario{% endblock %}
+{% block content %}
+<div class="grid g3 mb">
+  <div class="kpi {{ 'bad' if state.blocked else ('warn' if state.warning else 'ok') }}">
+    <div class="l">Licencia</div>
+    <div class="v">{{ {'ok':'Vigente','expiring':'Por vencer','grace':'En gracia','expired':'Vencida','suspended':'Suspendida','none':'Sin licencia'}[state.status] }}</div>
+    <div class="s">{{ state.message }}{% if state.license %} Vence: {{ state.license.ends_on|date }}.{% endif %}</div>
+  </div>
+  <div class="kpi"><div class="l">Pagos registrados</div><div class="v">{{ counts.payments }}</div></div>
+  <div class="kpi"><div class="l">Cobros · Movimientos</div><div class="v">{{ counts.charges }} · {{ counts.sessions }}</div></div>
+</div>
+<div class="grid g3">
+  <div class="card"><h2>Licencias</h2><p class="muted">Controle los periodos en que la aplicación puede usarse. Vencida la licencia (y su gracia) solo usted puede ingresar.</p><a class="btn btn-primary" href="{{ url_for('super.licenses') }}">Administrar licencias</a></div>
+  <div class="card"><h2>Apariencia y nombres</h2><p class="muted">Logo del conjunto, nombre de la aplicación, color institucional y datos del comprobante.</p><a class="btn btn-primary" href="{{ url_for('super.appearance') }}">Personalizar</a></div>
+  <div class="card"><h2>Transacciones</h2><p class="muted">Modifique o elimine pagos, cobros y movimientos, o borre todo. Toda acción queda auditada.</p><a class="btn btn-primary" href="{{ url_for('super.transactions') }}">Corregir transacciones</a></div>
+</div>
+<div class="card flush mt"><div class="pad"><h2>Últimas licencias</h2></div><div class="table-wrap"><table>
+  <thead><tr><th>Nombre</th><th>Inicio</th><th>Vencimiento</th><th>Estado</th></tr></thead>
+  <tbody>{% for l in licenses %}<tr><td>{{ l.name }}</td><td>{{ l.starts_on|date }}</td><td>{{ l.ends_on|date }}</td>
+    <td><span class="badge b-{{ 'ok' if l.status == 'active' else 'muted' }}">{{ 'Activa' if l.status == 'active' else 'Suspendida' }}</span></td></tr>
+  {% else %}<tr><td colspan="4" class="empty">Sin licencias registradas.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

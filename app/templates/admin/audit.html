@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import pager %}
+{% block heading %}Bitácora de auditoría{% endblock %}
+{% block content %}
+<form class="filters" method="get">
+  <div class="field"><label>Usuario o ID</label><input name="q" value="{{ q }}" maxlength="40"></div>
+  <div class="field"><label>Acción (prefijo)</label><input name="action" value="{{ action }}" maxlength="40" placeholder="payment, tariff, auth…"></div>
+  <div class="field"><label>Desde</label><input type="date" name="from" value="{{ d_from }}"></div><div class="field"><label>Hasta</label><input type="date" name="to" value="{{ d_to }}"></div>
+  <button class="btn btn-primary">Filtrar</button><a class="btn" href="{{ url_for('admin.audit_log') }}">Limpiar</a>
+</form>
+<div class="card flush"><div class="table-wrap"><table>
+  <thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Entidad</th><th>Detalle</th><th>IP</th></tr></thead>
+  <tbody>{% for a in page.items %}<tr><td class="nowrap">{{ a.at|dt(True) }}</td><td>{{ a.username }}</td><td><span class="badge b-blue">{{ a.action }}</span></td><td>{{ a.entity or '' }} {{ a.entity_id or '' }}</td><td><small class="mono">{{ a.details or '' }}</small></td><td>{{ a.ip or '' }}</td></tr>
+  {% else %}<tr><td colspan="6" class="empty">Sin eventos.</td></tr>{% endfor %}</tbody></table></div>{{ pager(page, 'admin.audit_log') }}</div>
+{% endblock %}

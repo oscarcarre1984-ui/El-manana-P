@@ -1,0 +1,37 @@
+{% macro field(form, name, label, type='text', required=False, attrs='', help='') %}
+<div class="field{% if form.errors.get(name) %} has-error{% endif %}">
+  <label for="f_{{ name }}">{{ label }}{% if required %} <span class="req">*</span>{% endif %}</label>
+  <input id="f_{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ form.data.get(name, '') if form.data.get(name) is not none else '' }}" {{ attrs|safe }}>
+  {% if help %}<small>{{ help }}</small>{% endif %}
+  {% if form.errors.get(name) %}<span class="err">{{ form.errors[name] }}</span>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro select(form, name, label, options, required=False, blank='— Seleccione —', attrs='') %}
+<div class="field{% if form.errors.get(name) %} has-error{% endif %}">
+  <label for="f_{{ name }}">{{ label }}{% if required %} <span class="req">*</span>{% endif %}</label>
+  <select id="f_{{ name }}" name="{{ name }}" {{ attrs|safe }}>
+    {% if blank is not none %}<option value="">{{ blank }}</option>{% endif %}
+    {% for k, v in options %}<option value="{{ k }}" {{ 'selected' if form.data.get(name)|string == k|string }}>{{ v }}</option>{% endfor %}
+  </select>
+  {% if form.errors.get(name) %}<span class="err">{{ form.errors[name] }}</span>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro status_badge(status, label=None) %}
+{% set cls = {'available':'ok','paid':'ok','active':'ok','valid':'ok','pending':'warn','reserved':'warn','overdue':'bad','occupied':'bad','out_of_service':'muted','inactive':'muted','void':'muted'}.get(status,'muted') %}
+<span class="badge b-{{ cls }}">{{ label or C.CHARGE_STATUS.get(status) or C.SPACE_STATUS.get(status) or C.REGISTRY_STATUS.get(status) or status }}</span>
+{% endmacro %}
+
+{% macro pager(page, endpoint) %}
+{% if page.pages > 1 %}
+<nav class="pager" aria-label="Paginación">
+  {% set args = request.args.to_dict() %}
+  {% if page.has_prev %}{% set _ = args.update({'page': page.prev_num}) %}<a class="btn btn-sm" href="{{ url_for(endpoint, **args) }}">‹ Anterior</a>{% endif %}
+  <span>Página {{ page.page }} de {{ page.pages }} · {{ page.total }} registros</span>
+  {% if page.has_next %}{% set _ = args.update({'page': page.next_num}) %}<a class="btn btn-sm" href="{{ url_for(endpoint, **args) }}">Siguiente ›</a>{% endif %}
+</nav>
+{% else %}<p class="muted small">{{ page.total }} registro(s)</p>{% endif %}
+{% endmacro %}
+
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}

@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block heading %}Historial de cambios · {{ t.name }}{% endblock %}
+{% block content %}
+<div class="card flush"><div class="table-wrap"><table>
+  <thead><tr><th>Versión</th><th>Fecha</th><th>Usuario</th><th>Tipo</th><th>Cambios (antes → después)</th></tr></thead>
+  <tbody>{% for h in t.history %}<tr><td>v{{ h.version }}</td><td class="nowrap">{{ h.changed_at|dt(True) }}</td><td>{{ h.changed_by }}</td><td>{{ 'Creación' if h.change_type == 'create' else 'Modificación' }}</td>
+    <td>{% if h.change_type == 'create' %}<span class="muted">Tarifa creada.</span>{% else %}{% for k, v in h.changes_dict.items() %}<div><strong>{{ k }}</strong>: {{ v[0] if v[0] is not none else '—' }} → {{ v[1] if v[1] is not none else '—' }}</div>{% endfor %}{% endif %}</td></tr>
+  {% else %}<tr><td colspan="5" class="empty">Sin historial.</td></tr>{% endfor %}</tbody></table></div></div>
+<a class="btn" href="{{ url_for('tariffs.index') }}">Volver</a>
+{% endblock %}

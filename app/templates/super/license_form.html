@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import field, select, csrf %}
+{% block heading %}{{ 'Editar licencia' if row else 'Nueva licencia' }}{% endblock %}
+{% block content %}
+<form method="post" class="card wide">{{ csrf() }}
+  <div class="form-grid">
+    <div class="full">{{ field(form, 'name', 'Nombre', required=True, attrs='maxlength=120 required', help='Ej. Licencia anual 2027') }}</div>
+    {{ field(form, 'starts_on', 'Inicio', 'date', required=True, attrs='required') }}
+    {{ field(form, 'ends_on', 'Vencimiento (inclusive)', 'date', required=True, attrs='required') }}
+    {{ select(form, 'status', 'Estado', [('active', 'Activa'), ('suspended', 'Suspendida')], blank=None) }}
+    <div class="full">{{ field(form, 'notes', 'Notas', attrs='maxlength=300') }}</div>
+  </div>
+  <div class="actions"><button class="btn btn-primary">Guardar</button><a class="btn" href="{{ url_for('super.licenses') }}">Cancelar</a></div>
+</form>
+{% endblock %}

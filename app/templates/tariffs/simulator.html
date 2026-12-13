@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import field, select, csrf %}
+{% block heading %}Simulador de cobro{% endblock %}
+{% block content %}
+<div class="grid g2">
+<form method="post" class="card">{{ csrf() }}
+  <div class="form-grid">
+    {{ select(form, 'kind', 'Tipo de usuario', C.KINDS.items(), True, blank=None) }}
+    {{ select(form, 'vehicle_type', 'Vehículo', C.VEHICLE_TYPES.items(), True, blank=None) }}
+    {{ field(form, 'entry_date', 'Fecha de entrada', 'date', True, 'required') }}{{ field(form, 'entry_time', 'Hora de entrada', 'time', True, 'required') }}
+    {{ field(form, 'exit_date', 'Fecha de salida', 'date', True, 'required') }}{{ field(form, 'exit_time', 'Hora de salida', 'time', True, 'required') }}
+  </div>
+  <button class="btn btn-primary">Calcular</button>
+</form>
+<div class="card"><h2>Resultado</h2>
+  {% if err %}<div class="alert a-danger">{{ err }}</div>{% endif %}
+  {% if result %}
+    <div class="amount">{{ result.amount|money }}</div>
+    <dl class="kv"><dt>Tarifa</dt><dd>{{ result.detail.tariff }}</dd><dt>Tiempo total</dt><dd>{{ result.minutes|minutes }}</dd>
+      <dt>Gracia</dt><dd>{{ result.detail.grace_minutes }} min</dd>
+      <dt>Días completos</dt><dd>{{ result.detail.days }} ({{ result.detail.days_amount|money }})</dd>
+      <dt>Resto</dt><dd>{{ result.detail.remainder_minutes|minutes }} ({{ result.detail.remainder_amount|money }})</dd>
+      <dt>Min. nocturnos</dt><dd>{{ result.detail.night_minutes }}</dd></dl>
+    {% for c in result.detail.caps %}<p class="muted small">{{ c }}</p>{% endfor %}
+  {% else %}<p class="muted">Ingrese los datos para ver el cálculo.</p>{% endif %}
+</div></div>
+{% endblock %}

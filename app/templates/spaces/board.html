@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block heading %}Tablero de parqueaderos{% endblock %}
+{% block content %}
+<div class="grid g4">
+  <div class="kpi ok"><div class="l">Disponibles</div><div class="v">{{ counts.available }}</div></div>
+  <div class="kpi bad"><div class="l">Ocupados</div><div class="v">{{ counts.occupied }}</div></div>
+  <div class="kpi warn"><div class="l">Reservados</div><div class="v">{{ counts.reserved }}</div></div>
+  <div class="kpi"><div class="l">Fuera de servicio</div><div class="v">{{ counts.out_of_service }}</div></div>
+</div>
+<form class="filters mt" method="get">
+  <div class="field"><label>Categoría</label><select name="category" data-autosubmit><option value="">Todas</option>{% for k, v in C.SPACE_CATEGORIES.items() %}<option value="{{ k }}" {{ 'selected' if cat == k }}>{{ v }}</option>{% endfor %}</select></div>
+  <div class="legend">{% for k, v in C.SPACE_STATUS.items() %}<span><i class="dot {{ k }}"></i>{{ v }}</span>{% endfor %}</div>
+</form>
+<div class="card"><div class="spaces">
+  {% for c in cards %}
+  <div class="slot {{ c.status }}" title="{{ c.space.location }}">
+    <b>{{ c.space.code }}</b><small>{{ c.space.category_label }} · {{ c.space.type_label }}</small>
+    {% if c.session %}<small class="mono"><strong>{{ c.session.plate }}</strong></small><small>{{ c.session.entry_at|dt }}</small>
+    {% else %}<small>{{ C.SPACE_STATUS[c.status] }}</small>{% endif %}
+  </div>
+  {% else %}<div class="empty">Sin parqueaderos.</div>{% endfor %}
+</div></div>
+{% endblock %}

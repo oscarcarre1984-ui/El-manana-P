@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import field, select, csrf %}
+{% block heading %}Editar vehículo {{ v.plate }}{% endblock %}
+{% block content %}
+<form method="post" class="card wide">
+  {{ csrf() }}
+  <div class="form-grid">
+    {{ field(form, 'plate', 'Placa', required=True, attrs='maxlength=10 required') }}
+    {{ select(form, 'vehicle_type', 'Tipo de vehículo', C.VEHICLE_TYPES.items(), required=True, blank=None) }}
+    {{ field(form, 'brand', 'Marca', attrs='maxlength=40') }}{{ field(form, 'color', 'Color', attrs='maxlength=30') }}
+    {{ select(form, 'status', 'Estado', C.REGISTRY_STATUS.items(), blank=None) }}
+    {{ select(form, 'space_id', 'Parqueadero asignado', space_options, blank='Sin asignar') }}
+  </div>
+  <div class="actions"><button class="btn btn-primary">Guardar</button><a class="btn" href="{{ url_for('residents.detail', resident_id=v.resident_id) }}">Cancelar</a></div>
+</form>
+{% endblock %}

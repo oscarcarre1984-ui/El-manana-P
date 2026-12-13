@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block heading %}Reportes{% endblock %}
+{% block content %}
+<div class="grid g3">{% for key, name, f in items %}
+  <a class="card" href="{{ url_for('reports.view', key=key) }}"><h3>{{ name }}</h3><p class="muted small">Disponible en pantalla, Excel y PDF{% if 'dates' in f %} · filtro por fechas{% endif %}{% if 'plate' in f %} · placa{% endif %}.</p></a>
+{% endfor %}</div>
+{% endblock %}

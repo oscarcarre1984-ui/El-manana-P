@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf %}
+{% block heading %}Borrar todas las transacciones{% endblock %}
+{% block content %}
+<form method="post" class="card narrow">{{ csrf() }}
+  <div class="alert a-danger" role="alert">
+    <strong>Acción irreversible.</strong> Se borrarán {{ counts.sessions }} movimientos, {{ counts.charges }} cobros y {{ counts.payments }} pagos.
+    Se conservan residentes, vehículos, parqueaderos, tarifas, usuarios, licencias, configuración y la bitácora de auditoría.
+    Antes de borrar se genera una copia de seguridad automática.
+  </div>
+  <div class="field"><label for="f_phrase">Escriba exactamente: <code>{{ phrase }}</code></label>
+    <input id="f_phrase" name="phrase" required autocomplete="off"></div>
+  <div class="field check"><input type="checkbox" id="f_reset" name="reset_counters" value="1"><label for="f_reset">Reiniciar la numeración de cobros y comprobantes</label></div>
+  {% include 'super/_confirm_fields.html' %}
+  <div class="actions"><button class="btn btn-danger">Borrar todo</button><a class="btn" href="{{ url_for('super.transactions') }}">Cancelar</a></div>
+</form>
+{% endblock %}

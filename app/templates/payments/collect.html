@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import field, select, csrf, status_badge %}
+{% block heading %}Cobro {{ c.number }}{% endblock %}
+{% block content %}
+<div class="grid g2">
+  <div class="card">
+    <h2>Detalle</h2>
+    <dl class="kv">
+      <dt>Placa</dt><dd class="mono">{{ c.plate }}</dd>
+      <dt>Residente</dt><dd>{{ c.resident.full_name if c.resident else 'Visitante' }}</dd>
+      <dt>Concepto</dt><dd>{{ c.concept }}</dd>
+      <dt>Tarifa</dt><dd>{{ c.tariff.name if c.tariff else '—' }}</dd>
+      <dt>Vence</dt><dd>{{ c.due_date|date }}</dd>
+      <dt>Estado</dt><dd>{{ status_badge(c.display_status) }}</dd>
+      <dt>Valor</dt><dd>{{ c.amount|money }}</dd><dt>Pagado</dt><dd>{{ c.paid_amount|money }}</dd>
+    </dl>
+    <div class="amount">{{ c.balance|money }}</div><p class="muted right small">Saldo pendiente</p>
+  </div>
+  {% if c.balance > 0 %}
+  <form class="card" method="post">{{ csrf() }}
+    <h2>Registrar pago</h2>
+    {% if form.errors.get('amount') %}<div class="alert a-danger">{{ form.errors['amount'] }}</div>{% endif %}
+    {{ select(form, 'method', 'Medio de pago', C.PAYMENT_METHODS.items(), True, blank=None) }}
+    <div class="field"><label for="f_amount">Valor (vacío = saldo total)</label><input id="f_amount" name="amount" type="number" min="1" max="{{ c.balance }}" value="{{ form.data.get('amount', '') }}" placeholder="{{ c.balance }}"></div>
+    {{ field(form, 'reference', 'Referencia / aprobación (obligatoria en transferencia y electrónico)', attrs='maxlength=80') }}
+    <button class="btn btn-primary btn-lg btn-block">Registrar pago</button>
+  </form>
+  {% endif %}
+</div>
+<div class="card flush"><div class="card-head pad"><h2>Pagos aplicados</h2></div><div class="table-wrap"><table>
+  <thead><tr><th>Comprobante</th><th>Fecha</th><th>Medio</th><th>Referencia</th><th>Recaudó</th><th class="num">Valor</th><th>Estado</th><th></th></tr></thead>
+  <tbody>{% for p in c.payments %}<tr><td><a href="{{ url_for('payments.receipt', payment_id=p.id) }}">{{ p.receipt_number }}</a></td><td>{{ p.paid_at|dt }}</td><td>{{ p.method_label }}</td><td>{{ p.reference or '—' }}</td><td>{{ p.received_by }}</td><td class="num">{{ p.amount|money }}</td>
+    <td>{{ status_badge(p.status, 'Válido' if p.status == 'valid' else 'Anulado') }}</td><td class="right"><a class="btn btn-sm" href="{{ url_for('payments.receipt_pdf', payment_id=p.id) }}">PDF</a></td></tr>
+  {% else %}<tr><td colspan="8" class="empty">Sin pagos.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

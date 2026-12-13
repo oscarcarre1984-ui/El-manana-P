@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block heading %}Comprobante {{ p.receipt_number }}{% endblock %}
+{% block content %}
+<div class="card receipt">
+  {% include 'payments/_receipt_body.html' %}
+  <div class="actions no-print">
+    <a class="btn btn-primary" href="{{ print_url }}" target="_blank" rel="noopener">Imprimir</a>
+    <a class="btn" href="{{ pdf_url }}">Descargar PDF</a>
+    <a class="btn" href="{{ back_url }}">Continuar</a>
+  </div>
+</div>
+{% endblock %}

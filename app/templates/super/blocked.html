@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Licencia{% endblock %}
+{% block public %}
+<div class="login-wrap">
+  <div class="login-card">
+    {% if has_logo %}<img class="login-logo" src="{{ url_for('branding.logo') }}?v={{ brand.logo_version }}" alt="Logo">{% else %}<div class="logo">{{ (org_name or 'P')[0]|upper }}</div>{% endif %}
+    <h2>Servicio no disponible</h2>
+    <div class="alert a-danger" role="alert">{{ state.message }}</div>
+    <p class="muted">La aplicación está fuera de servicio por licencia. Comuníquese con el proveedor para renovarla. Sus datos permanecen intactos.</p>
+    <a class="btn btn-block" href="{{ url_for('auth.login') }}">Ingresar como administrador del sistema</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import status_badge %}
+{% block heading %}Inventario de parqueaderos{% endblock %}
+{% block content %}
+<form class="filters" method="get"><div class="field"><label>Buscar</label><input name="q" value="{{ q }}" maxlength="30"></div>
+  <button class="btn btn-primary">Buscar</button><a class="btn btn-primary" href="{{ url_for('spaces.create') }}">+ Nuevo parqueadero</a></form>
+<div class="card flush"><div class="table-wrap"><table>
+  <thead><tr><th>Código</th><th>Ubicación</th><th>Tipo</th><th>Categoría</th><th>Estado</th><th>Asignado a</th><th></th></tr></thead>
+  <tbody>{% for s in spaces %}<tr>
+    <td><strong>{{ s.code }}</strong></td><td>{{ s.location }}</td><td>{{ s.type_label }}</td><td>{{ s.category_label }}</td>
+    <td>{{ status_badge(s.effective_status) }}</td>
+    <td>{% for v in s.assigned_vehicles %}<span class="badge b-blue mono">{{ v.plate }}</span> {% else %}—{% endfor %}</td>
+    <td class="right actions"><a class="btn btn-sm" href="{{ url_for('spaces.edit', space_id=s.id) }}">Editar</a>
+      {% if s.category != 'visitor' %}<a class="btn btn-sm" href="{{ url_for('spaces.assign', space_id=s.id) }}">Asignar</a>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="7" class="empty">Sin resultados.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

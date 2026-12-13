@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block public %}
+<div class="err-page"><div class="code">{{ code }}</div><h2>{{ title }}</h2><p class="muted">{{ text }}</p><a class="btn btn-primary" href="/">Volver al inicio</a></div>
+{% endblock %}
+{% block content %}
+<div class="err-page"><div class="code">{{ code }}</div><h2>{{ title }}</h2><p class="muted">{{ text }}</p><a class="btn btn-primary" href="/">Volver al inicio</a></div>
+{% endblock %}
