@@ -1,0 +1,14 @@
+rules_version = '2';
+
+// Reglas de seguridad de Cloud Firestore.
+//
+// Esta aplicación NO usa Firestore desde el navegador. Solo el servidor Flask escribe en Firestore mediante
+// el SDK Admin (firebase-admin), y el SDK Admin se autentica con IAM, por lo que IGNORA estas reglas.
+// Por eso aquí se bloquea TODO acceso directo de clientes (web, Android, iOS) a cualquier documento.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
